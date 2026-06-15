@@ -1,0 +1,2166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Support Agent System — Technical Overview</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 13px;
+        color: #1a1a2e;
+        background: #fff;
+        line-height: 1.6;
+      }
+
+      /* ── Cover page ── */
+      .cover {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(
+          135deg,
+          #0f3460 0%,
+          #16213e 60%,
+          #1a1a2e 100%
+        );
+        color: #fff;
+        text-align: center;
+        page-break-after: always;
+        padding: 40px;
+      }
+      .cover .logo {
+        font-size: 52px;
+        margin-bottom: 24px;
+      }
+      .cover h1 {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+      .cover h2 {
+        font-size: 18px;
+        font-weight: 300;
+        opacity: 0.8;
+        margin-bottom: 40px;
+      }
+      .cover .meta {
+        border-top: 1px solid rgba(255, 255, 255, 0.25);
+        padding-top: 24px;
+        opacity: 0.7;
+        font-size: 13px;
+        line-height: 2;
+      }
+      .cover .badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 20px;
+        padding: 4px 16px;
+        margin: 4px;
+        font-size: 12px;
+      }
+      .cover .badges {
+        margin-top: 20px;
+      }
+
+      /* ── Page layout ── */
+      .page {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 48px 56px;
+        page-break-after: always;
+      }
+      .page:last-child {
+        page-break-after: auto;
+      }
+
+      /* ── Section headings ── */
+      h2.section-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f3460;
+        border-bottom: 3px solid #0f3460;
+        padding-bottom: 8px;
+        margin-bottom: 24px;
+      }
+      h3 {
+        font-size: 15px;
+        font-weight: 600;
+        color: #16213e;
+        margin: 20px 0 8px;
+      }
+      h4 {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0f3460;
+        margin: 12px 0 4px;
+      }
+      p {
+        margin-bottom: 10px;
+      }
+
+      /* ── TOC ── */
+      .toc {
+        list-style: none;
+      }
+      .toc li {
+        padding: 6px 0;
+        border-bottom: 1px dotted #ccc;
+        display: flex;
+        justify-content: space-between;
+      }
+      .toc li a {
+        color: #0f3460;
+        text-decoration: none;
+      }
+      .toc .toc-num {
+        color: #888;
+        font-size: 12px;
+      }
+
+      /* ── Info boxes ── */
+      .infobox {
+        border-left: 4px solid #0f3460;
+        background: #f0f4ff;
+        padding: 12px 16px;
+        border-radius: 0 6px 6px 0;
+        margin-bottom: 14px;
+      }
+      .infobox.green {
+        border-color: #27ae60;
+        background: #f0fff4;
+      }
+      .infobox.orange {
+        border-color: #e67e22;
+        background: #fff8f0;
+      }
+      .infobox.red {
+        border-color: #e74c3c;
+        background: #fff0f0;
+      }
+      .infobox .label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: #888;
+        margin-bottom: 4px;
+      }
+
+      /* ── Tech stack table ── */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+        font-size: 12.5px;
+      }
+      th {
+        background: #0f3460;
+        color: #fff;
+        padding: 9px 12px;
+        text-align: left;
+        font-weight: 600;
+      }
+      td {
+        padding: 8px 12px;
+        border-bottom: 1px solid #e8eaf0;
+        vertical-align: top;
+      }
+      tr:nth-child(even) td {
+        background: #f7f9ff;
+      }
+
+      /* ── Agent cards ── */
+      .agent-card {
+        border: 1px solid #dde3f0;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        overflow: hidden;
+      }
+      .agent-card-header {
+        background: #0f3460;
+        color: #fff;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .agent-card-header .icon {
+        font-size: 20px;
+      }
+      .agent-card-header .title {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .agent-card-header .subtitle {
+        font-size: 11px;
+        opacity: 0.75;
+        margin-top: 1px;
+      }
+      .agent-card-body {
+        padding: 14px 16px;
+      }
+      .agent-card-body .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .chip {
+        background: #e8eeff;
+        color: #0f3460;
+        border-radius: 12px;
+        padding: 3px 10px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .chip.green {
+        background: #e8fff0;
+        color: #1a7a3c;
+      }
+      .chip.orange {
+        background: #fff3e0;
+        color: #b35e00;
+      }
+      .chip.red {
+        background: #ffe8e8;
+        color: #a01c1c;
+      }
+
+      /* ── Flowchart ── */
+      .flowchart {
+        width: 100%;
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .fc-node {
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 220px;
+        max-width: 320px;
+        position: relative;
+      }
+      .fc-start {
+        background: #1a7a3c;
+        color: #fff;
+        border-radius: 30px;
+      }
+      .fc-end {
+        background: #0f3460;
+        color: #fff;
+        border-radius: 30px;
+      }
+      .fc-agent {
+        background: #0f3460;
+        color: #fff;
+      }
+      .fc-db {
+        background: #e67e22;
+        color: #fff;
+        border-radius: 4px;
+      }
+      .fc-tool {
+        background: #8e44ad;
+        color: #fff;
+      }
+      .fc-decision {
+        background: #e8a020;
+        color: #fff;
+        border-radius: 6px;
+        transform: none;
+        clip-path: none;
+        width: auto;
+        height: auto;
+        min-width: 180px;
+        max-width: 280px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        border: 3px solid #c07010;
+        position: relative;
+      }
+      /* chevron corners to indicate decision */
+      .fc-decision::before,
+      .fc-decision::after {
+        display: none;
+      }
+      .fc-arrow {
+        width: 2px;
+        height: 28px;
+        background: #555;
+        position: relative;
+      }
+      .fc-arrow::after {
+        content: "▼";
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #555;
+        font-size: 14px;
+      }
+      .fc-parallel {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 4px 0;
+      }
+      .fc-parallel-node {
+        background: #e67e22;
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 11px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 120px;
+      }
+      .fc-parallel-label {
+        font-size: 10px;
+        color: #888;
+        font-style: italic;
+        text-align: center;
+        margin-bottom: 2px;
+      }
+      .fc-branch {
+        display: flex;
+        gap: 40px;
+        align-items: flex-start;
+        justify-content: center;
+      }
+      .fc-branch-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .fc-branch-label {
+        font-size: 10px;
+        color: #666;
+        font-style: italic;
+        margin-bottom: 4px;
+      }
+      .fc-horizontal-line {
+        height: 2px;
+        width: 260px;
+        background: #555;
+        margin: 0 auto;
+      }
+      .fc-spacer {
+        height: 14px;
+      }
+
+      /* ── Data flow table ── */
+      .flow-table {
+        font-size: 12px;
+      }
+      .flow-table td:first-child {
+        font-weight: 600;
+        color: #0f3460;
+        width: 22%;
+      }
+      .flow-table td:nth-child(2) {
+        color: #555;
+        width: 20%;
+      }
+
+      /* ── Code block ── */
+      pre {
+        background: #1a1a2e;
+        color: #a8d8ea;
+        border-radius: 8px;
+        padding: 14px 16px;
+        font-family: "Courier New", monospace;
+        font-size: 11px;
+        overflow-x: auto;
+        margin-bottom: 14px;
+        line-height: 1.5;
+      }
+      code {
+        font-family: "Courier New", monospace;
+        font-size: 11.5px;
+        background: #eef0f8;
+        padding: 1px 5px;
+        border-radius: 3px;
+      }
+
+      /* ── Print ── */
+      @media print {
+        body {
+          font-size: 12px;
+        }
+        .cover {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .agent-card-header {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        th {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .fc-start,
+        .fc-end,
+        .fc-agent,
+        .fc-db,
+        .fc-tool,
+        .fc-decision,
+        .fc-parallel-node {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .infobox {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+        .chip {
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ════════════════════════════════════════════════════════ COVER ══ -->
+    <div class="cover">
+      <div class="logo">🤖</div>
+      <h1>Order Support Agent System</h1>
+      <h2>Technical Architecture & Agentic Pipeline Overview</h2>
+      <div class="badges">
+        <span class="badge">React + Vite</span>
+        <span class="badge">Node.js + Express</span>
+        <span class="badge">LangGraph</span>
+        <span class="badge">MongoDB Atlas</span>
+        <span class="badge">LLM-Powered</span>
+        <span class="badge">Multi-Agent</span>
+      </div>
+      <div class="meta">
+        <div>Prepared for: Manager Review</div>
+        <div>Date: May 2026</div>
+        <div>Version: 1.1 — ReAct Loop + Deduplication</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ TOC ══ -->
+    <div class="page">
+      <h2 class="section-title">Table of Contents</h2>
+      <ul class="toc">
+        <li>
+          <a href="#overview">1. System Overview</a
+          ><span class="toc-num">2</span>
+        </li>
+        <li>
+          <a href="#tech">2. Technology Stack</a><span class="toc-num">3</span>
+        </li>
+        <li>
+          <a href="#architecture">3. High-Level Architecture</a
+          ><span class="toc-num">4</span>
+        </li>
+        <li>
+          <a href="#flowchart">4. Full Pipeline Flowchart</a
+          ><span class="toc-num">5</span>
+        </li>
+        <li>
+          <a href="#agents">5. Agent Details — Step by Step</a
+          ><span class="toc-num">6</span>
+        </li>
+        <li>
+          <a href="#tools">6. Action Tools</a><span class="toc-num">9</span>
+        </li>
+        <li>
+          <a href="#context">7. Context & Memory Management</a
+          ><span class="toc-num">10</span>
+        </li>
+        <li>
+          <a href="#safety">8. Safety & Business Rule Guards</a
+          ><span class="toc-num">11</span>
+        </li>
+        <li>
+          <a href="#data">9. Database Schema</a><span class="toc-num">12</span>
+        </li>
+        <li>
+          <a href="#example">10. End-to-End Example Walkthrough</a
+          ><span class="toc-num">13</span>
+        </li>
+      </ul>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 1. OVERVIEW ══ -->
+    <div class="page" id="overview">
+      <h2 class="section-title">1. System Overview</h2>
+
+      <p>
+        The <strong>Order Support Agent System</strong> is a fully automated,
+        AI-powered customer support platform for e-commerce order inquiries.
+        Customers interact via a chat interface; their messages are processed
+        through a multi-agent pipeline that classifies intent, extracts key
+        entities, fetches live data from the database, decides on the correct
+        action, executes it, reviews it for correctness, and then writes a
+        professional, fact-grounded response.
+      </p>
+
+      <div class="infobox">
+        <div class="label">Design Philosophy</div>
+        Every LLM call receives rich, structured, human-readable context — not
+        raw JSON blobs. This eliminates hallucinations and ensures responses are
+        grounded in real database facts.
+      </div>
+
+      <h3>What problems does it solve?</h3>
+      <table>
+        <tr>
+          <th>Customer Problem</th>
+          <th>What the System Does</th>
+        </tr>
+        <tr>
+          <td>Where is my order?</td>
+          <td>
+            Fetches live order + shipment data, responds with exact status and
+            delivery date
+          </td>
+        </tr>
+        <tr>
+          <td>I want to cancel my order</td>
+          <td>
+            Checks if order is in "processing" state; cancels and refunds if
+            allowed
+          </td>
+        </tr>
+        <tr>
+          <td>I want a refund / return</td>
+          <td>
+            Validates return window eligibility, creates a support ticket if
+            valid
+          </td>
+        </tr>
+        <tr>
+          <td>My item was damaged</td>
+          <td>Creates a support ticket for human escalation</td>
+        </tr>
+        <tr>
+          <td>I need my invoice</td>
+          <td>Resends the invoice record</td>
+        </tr>
+        <tr>
+          <td>Change my shipping address</td>
+          <td>
+            Updates address in the database (only if order not yet shipped)
+          </td>
+        </tr>
+      </table>
+
+      <h3>Key Capabilities</h3>
+      <div class="infobox green">
+        <div class="label">✅ Strengths</div>
+        <strong>Multi-turn memory</strong> — remembers order IDs and context
+        across messages in the same conversation.<br />
+        <strong>Conditional DB fetching</strong> — does not hit the database
+        unless an order ID is present and the intent requires it.<br />
+        <strong>Hard safety guards</strong> — code-level whitelist prevents
+        tools from being called unless the customer explicitly requested the
+        corresponding action.<br />
+        <strong>Token budget management</strong> — conversation history is
+        trimmed to last 5 exchanges (≤ 4000 chars) before being sent to LLMs.<br />
+        <strong>QA reviewer loop</strong> — a dedicated Reviewer agent checks
+        every decision before the response is written; bad decisions trigger a
+        retry.<br />
+        <strong>ReAct loop for complex cases</strong> — damaged items, wrong
+        items, and payment issues are handled by a dedicated iterative
+        Thought→Action→Observation agent (max 5 steps) instead of the fixed
+        pipeline.<br />
+        <strong>Duplicate ticket prevention</strong> — before creating any
+        ticket, the system checks if an open (unresolved) ticket of the same
+        type already exists for that order. If one does, it informs the customer
+        instead of creating a duplicate.
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 2. TECH ══ -->
+    <div class="page" id="tech">
+      <h2 class="section-title">2. Technology Stack</h2>
+
+      <table>
+        <tr>
+          <th>Layer</th>
+          <th>Technology</th>
+          <th>Version</th>
+          <th>Purpose</th>
+        </tr>
+        <tr>
+          <td>Frontend</td>
+          <td>React + Vite</td>
+          <td>React 18, Vite 5</td>
+          <td>
+            Chat UI — message list, input bar, quick-chip suggestions, debug
+            toggle
+          </td>
+        </tr>
+        <tr>
+          <td>Backend</td>
+          <td>Node.js + Express</td>
+          <td>Node 20, Express 4</td>
+          <td>REST API server, route handling, request validation</td>
+        </tr>
+        <tr>
+          <td>Agent Framework</td>
+          <td>LangGraph (LangChain)</td>
+          <td>@langchain/langgraph ^0.2</td>
+          <td>
+            Multi-agent orchestration with parallel fan-out and conditional
+            edges
+          </td>
+        </tr>
+        <tr>
+          <td>LLM (Fast)</td>
+          <td>GPT-4o-mini / Claude Haiku</td>
+          <td>Latest</td>
+          <td>Intent classification, entity extraction, QA review</td>
+        </tr>
+        <tr>
+          <td>LLM (Smart)</td>
+          <td>GPT-4o / Claude Sonnet</td>
+          <td>Latest</td>
+          <td>Action decision, response writing</td>
+        </tr>
+        <tr>
+          <td>Database</td>
+          <td>MongoDB Atlas</td>
+          <td>Mongoose ^8</td>
+          <td>Orders, users, shipments, support events</td>
+        </tr>
+        <tr>
+          <td>Validation</td>
+          <td>Zod</td>
+          <td>^3</td>
+          <td>Schema validation for every LLM JSON response</td>
+        </tr>
+        <tr>
+          <td>Module System</td>
+          <td>ES Modules</td>
+          <td>—</td>
+          <td>Native <code>import/export</code> throughout backend</td>
+        </tr>
+      </table>
+
+      <h3>LLM Routing</h3>
+      <p>
+        All LLM calls go through a single
+        <code>getLLM({ level, temperature })</code> factory. The provider
+        (OpenAI / Anthropic) is set via the
+        <code>DEFAULT_PROVIDER</code> environment variable, allowing zero-code
+        switching between providers.
+      </p>
+
+      <table>
+        <tr>
+          <th>Level</th>
+          <th>OpenAI</th>
+          <th>Anthropic</th>
+          <th>Used For</th>
+        </tr>
+        <tr>
+          <td><code>fast</code></td>
+          <td>gpt-4o-mini</td>
+          <td>claude-3-5-haiku</td>
+          <td>Intent Classifier, Entity Extractor, Reviewer</td>
+        </tr>
+        <tr>
+          <td><code>smart</code></td>
+          <td>gpt-4o</td>
+          <td>claude-3-5-sonnet</td>
+          <td>Action Decider, Response Writer, ReAct Agent</td>
+        </tr>
+      </table>
+
+      <h3>Frontend → Backend Communication</h3>
+      <p>
+        The frontend sends a <code>POST /api/support/run</code> request with:
+      </p>
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td><code>message</code></td>
+          <td>string</td>
+          <td>Customer's latest message</td>
+        </tr>
+        <tr>
+          <td><code>conversationId</code></td>
+          <td>string</td>
+          <td>Unique session identifier (CONV-timestamp)</td>
+        </tr>
+        <tr>
+          <td><code>conversationHistory</code></td>
+          <td>array</td>
+          <td>Prior turns [{role, content}] — max 5 exchanges</td>
+        </tr>
+        <tr>
+          <td><code>previousEntities</code></td>
+          <td>object</td>
+          <td>Last extracted orderId/email/phone for multi-turn carry-over</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 3. ARCHITECTURE ══ -->
+    <div class="page" id="architecture">
+      <h2 class="section-title">3. High-Level Architecture</h2>
+
+      <table>
+        <tr>
+          <th>Tier</th>
+          <th>Component</th>
+          <th>Responsibility</th>
+        </tr>
+        <tr>
+          <td rowspan="3"><strong>Frontend</strong></td>
+          <td>App.jsx</td>
+          <td>
+            Manages chat state, conversation history (last 5 exchanges), entity
+            memory across turns
+          </td>
+        </tr>
+        <tr>
+          <td>MessageList.jsx</td>
+          <td>
+            Renders chat bubbles, typing indicator, per-message debug panel
+          </td>
+        </tr>
+        <tr>
+          <td>ChatBox.jsx</td>
+          <td>Message input bar with quick-chip example queries</td>
+        </tr>
+        <tr>
+          <td rowspan="2"><strong>API Layer</strong></td>
+          <td>supportRoutes.js</td>
+          <td>
+            Validates incoming request, trims conversation history to token
+            budget, calls graph
+          </td>
+        </tr>
+        <tr>
+          <td>trimHistory.js</td>
+          <td>
+            Enforces max 5 exchanges + 4000 char hard cap before passing to LLMs
+          </td>
+        </tr>
+        <tr>
+          <td rowspan="8"><strong>Agent Pipeline</strong></td>
+          <td>Intent Classifier</td>
+          <td>
+            Classifies customer intent into 10 categories; determines if DB
+            fetch is needed
+          </td>
+        </tr>
+        <tr>
+          <td>Entity Extractor</td>
+          <td>
+            Extracts orderId, email, phone; merges with prior-turn entities
+          </td>
+        </tr>
+        <tr>
+          <td>Fetch Nodes (×3)</td>
+          <td>
+            Parallel DB fetch of order, shipment, support history — skipped if
+            no orderId or intent doesn't need data
+          </td>
+        </tr>
+        <tr>
+          <td>Route: Complex vs Simple</td>
+          <td>
+            After fetch, routes damaged_order / wrong_item_received /
+            payment_issue → ReAct Agent; all others → fixed pipeline
+          </td>
+        </tr>
+        <tr>
+          <td>ReAct Agent</td>
+          <td>
+            Iterative Thought→Action→Observation loop (max 5 steps) for complex
+            cases; creates tickets, escalates, reasons step-by-step
+          </td>
+        </tr>
+        <tr>
+          <td>Action Decider</td>
+          <td>
+            Decides which tool to call (if any), enforced by intent-tool
+            whitelist
+          </td>
+        </tr>
+        <tr>
+          <td>Reviewer</td>
+          <td>
+            QA checks the decision against business rules; can trigger retry
+          </td>
+        </tr>
+        <tr>
+          <td>Response Writer</td>
+          <td>
+            Writes the final customer-facing message using all factual context
+          </td>
+        </tr>
+        <tr>
+          <td rowspan="4"><strong>Data Layer</strong></td>
+          <td>Orders</td>
+          <td>Order status, items, payment, shipping address, return window</td>
+        </tr>
+        <tr>
+          <td>Shipments</td>
+          <td>Carrier, tracking number, estimated/actual delivery dates</td>
+        </tr>
+        <tr>
+          <td>Users</td>
+          <td>Customer name, email, userId</td>
+        </tr>
+        <tr>
+          <td>Support Events</td>
+          <td>Audit log of all support tickets, refunds, returns</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 4. FLOWCHART ══ -->
+    <div class="page" id="flowchart">
+      <h2 class="section-title">4. Full Pipeline Flowchart</h2>
+
+      <div class="flowchart">
+        <!-- START -->
+        <div class="fc-node fc-start">🟢 START — Customer sends a message</div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Intent Classifier -->
+        <div class="fc-node fc-agent">
+          🧠 Intent Classifier Agent<br /><small
+            style="font-weight: 300; font-size: 10px"
+            >LLM (fast) · classifies intent into 10 categories</small
+          >
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Entity Extractor -->
+        <div class="fc-node fc-agent">
+          🔍 Entity Extractor Agent<br /><small
+            style="font-weight: 300; font-size: 10px"
+            >LLM (fast) · extracts orderId / email / phone · merges with
+            prior-turn entities</small
+          >
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Decision: needsOrderData? -->
+        <div class="fc-node fc-decision">
+          orderId found<br />AND<br />needsOrderData?
+        </div>
+        <div
+          style="
+            display: flex;
+            gap: 80px;
+            align-items: flex-start;
+            justify-content: center;
+            margin-top: 0;
+          "
+        >
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <div
+              style="
+                font-size: 10px;
+                color: #666;
+                font-style: italic;
+                margin-bottom: 2px;
+              "
+            >
+              NO
+            </div>
+            <div
+              class="fc-arrow"
+              style="height: 20px; background: #e74c3c"
+            ></div>
+            <div
+              class="fc-node"
+              style="
+                background: #b0bec5;
+                color: #333;
+                font-size: 11px;
+                min-width: 140px;
+                padding: 8px 12px;
+              "
+            >
+              Skip DB — return nulls
+            </div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <div
+              style="
+                font-size: 10px;
+                color: #666;
+                font-style: italic;
+                margin-bottom: 2px;
+              "
+            >
+              YES
+            </div>
+            <div
+              class="fc-arrow"
+              style="height: 20px; background: #27ae60"
+            ></div>
+            <div class="fc-parallel-label">⚡ Parallel (same super-step)</div>
+            <div class="fc-parallel">
+              <div class="fc-parallel-node">
+                📦 Fetch Order<br /><small>MongoDB</small>
+              </div>
+              <div class="fc-parallel-node">
+                🚚 Fetch Shipment<br /><small>MongoDB</small>
+              </div>
+              <div class="fc-parallel-node">
+                🎫 Fetch Support<br />History<br /><small>MongoDB</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Fetch User -->
+        <div class="fc-node fc-db">
+          👤 Fetch User Node<br /><small
+            style="font-weight: 300; font-size: 10px"
+            >fan-in — waits for all 3 parallel nodes · fetches user by
+            order.userId</small
+          >
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Routing: complex vs simple — two explicit paths side by side -->
+        <div class="fc-node fc-decision">
+          ⚡ Complex intent?<br /><small
+            style="font-size: 10px; font-weight: 400; opacity: 0.9"
+            >damaged · wrong item · payment issue</small
+          >
+        </div>
+
+        <div
+          style="
+            display: flex;
+            gap: 60px;
+            align-items: flex-start;
+            justify-content: center;
+            margin-top: 0;
+          "
+        >
+          <!-- YES branch: ReAct path (terminates at Response Writer) -->
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <div
+              style="
+                font-size: 10px;
+                color: #8e44ad;
+                font-style: italic;
+                margin-bottom: 2px;
+              "
+            >
+              YES — Complex
+            </div>
+            <div
+              class="fc-arrow"
+              style="height: 20px; background: #8e44ad"
+            ></div>
+            <div
+              class="fc-node"
+              style="
+                background: #8e44ad;
+                color: #fff;
+                border-radius: 8px;
+                min-width: 200px;
+                padding: 10px 16px;
+                font-size: 12px;
+                font-weight: 600;
+                text-align: center;
+              "
+            >
+              🔄 ReAct Agent<br />
+              <small style="font-weight: 300; font-size: 10px"
+                >LLM (smart) · Thought→Action→Observation · max 5 steps</small
+              >
+            </div>
+            <div
+              class="fc-arrow"
+              style="height: 20px; background: #8e44ad"
+            ></div>
+            <div
+              class="fc-node"
+              style="
+                background: #1a5276;
+                color: #fff;
+                border-radius: 8px;
+                min-width: 200px;
+                padding: 8px 14px;
+                font-size: 11px;
+                font-weight: 600;
+                text-align: center;
+                border: 2px dashed #5dade2;
+              "
+            >
+              ↓ skips directly to<br /><strong>Response Writer</strong><br />
+              <small style="font-weight: 300; font-size: 10px"
+                >(bypasses Action Decider, Tool, Reviewer)</small
+              >
+            </div>
+          </div>
+
+          <!-- NO branch: fixed pipeline -->
+          <div
+            style="display: flex; flex-direction: column; align-items: center"
+          >
+            <div
+              style="
+                font-size: 10px;
+                color: #27ae60;
+                font-style: italic;
+                margin-bottom: 2px;
+              "
+            >
+              NO — Simple
+            </div>
+            <div
+              class="fc-arrow"
+              style="height: 20px; background: #27ae60"
+            ></div>
+            <div class="fc-node fc-agent" style="min-width: 200px">
+              ⚙️ Action Decider Agent<br />
+              <small style="font-weight: 300; font-size: 10px"
+                >LLM (smart) · intent-tool whitelist enforced in code</small
+              >
+            </div>
+            <div class="fc-arrow"></div>
+            <div class="fc-node fc-decision" style="min-width: 160px">
+              Tool<br />required?
+            </div>
+            <div
+              style="
+                display: flex;
+                gap: 30px;
+                align-items: flex-start;
+                justify-content: center;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                "
+              >
+                <div
+                  style="
+                    font-size: 10px;
+                    color: #666;
+                    font-style: italic;
+                    margin-bottom: 2px;
+                  "
+                >
+                  YES
+                </div>
+                <div class="fc-arrow" style="height: 16px"></div>
+                <div
+                  class="fc-node fc-tool"
+                  style="min-width: 140px; font-size: 11px; padding: 8px 10px"
+                >
+                  🔧 Tool Action<br /><small
+                    style="font-weight: 300; font-size: 10px"
+                    >cancel · refund · return · address · invoice ·
+                    ticket</small
+                  >
+                </div>
+                <div class="fc-arrow" style="height: 16px"></div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                "
+              >
+                <div
+                  style="
+                    font-size: 10px;
+                    color: #666;
+                    font-style: italic;
+                    margin-bottom: 2px;
+                  "
+                >
+                  NO
+                </div>
+                <div
+                  class="fc-arrow"
+                  style="height: 16px; background: #999"
+                ></div>
+                <div
+                  class="fc-node"
+                  style="
+                    background: #b0bec5;
+                    color: #333;
+                    font-size: 11px;
+                    min-width: 110px;
+                    padding: 8px 10px;
+                  "
+                >
+                  Skip tool
+                </div>
+                <div
+                  class="fc-arrow"
+                  style="height: 16px; background: #999"
+                ></div>
+              </div>
+            </div>
+            <div class="fc-node fc-agent" style="min-width: 200px">
+              🔎 Reviewer Agent<br />
+              <small style="font-weight: 300; font-size: 10px"
+                >LLM (fast) · approves or flags · retry loop (max 2)</small
+              >
+            </div>
+            <div class="fc-arrow"></div>
+          </div>
+        </div>
+        <!-- Both paths converge here -->
+        <div class="fc-spacer"></div>
+
+        <!-- Response Writer -->
+        <div class="fc-node fc-agent">
+          ✍️ Response Writer Agent<br /><small
+            style="font-weight: 300; font-size: 10px"
+            >LLM (smart) · uses all facts + conversation history · no
+            hallucination rules</small
+          >
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- Memory Logger -->
+        <div
+          class="fc-node"
+          style="
+            background: #546e7a;
+            color: #fff;
+            border-radius: 8px;
+            min-width: 220px;
+            padding: 10px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+          "
+        >
+          📝 Memory Logger<br /><small style="font-weight: 300; font-size: 10px"
+            >logs intent + conversationId</small
+          >
+        </div>
+        <div class="fc-arrow"></div>
+        <div class="fc-spacer"></div>
+
+        <!-- END -->
+        <div class="fc-node fc-end">🔵 END — Response sent to customer</div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 5. AGENTS ══ -->
+    <div class="page" id="agents">
+      <h2 class="section-title">5. Agent Details — Step by Step</h2>
+
+      <!-- Agent 1 -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="icon">🧠</div>
+          <div>
+            <div class="title">Step 1 — Intent Classifier Agent</div>
+            <div class="subtitle">
+              File: intentClassifierAgent.js · LLM: fast (temp 0)
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Understand what the customer actually
+            wants — even if they only replied with an order number or a short
+            follow-up.
+          </p>
+          <p><strong>Context it receives:</strong></p>
+          <ul style="margin-left: 18px; margin-bottom: 8px">
+            <li>
+              Full trimmed conversation history (User/Agent formatted lines)
+            </li>
+            <li>Latest customer message</li>
+          </ul>
+          <p><strong>Output (validated by Zod):</strong></p>
+          <div class="row">
+            <div>
+              <div class="chip-list">
+                <span class="chip">intent</span>
+                <span class="chip">requiresAction</span>
+                <span class="chip">needsOrderData</span>
+                <span class="chip">urgency</span>
+                <span class="chip">summary</span>
+              </div>
+            </div>
+            <div>
+              <b>Supported intents:</b><br />
+              order_status · cancel_order · refund_request · return_request ·
+              damaged_order · wrong_item_received · change_address ·
+              payment_issue · invoice_request · unknown
+            </div>
+          </div>
+          <div class="infobox" style="margin-top: 10px">
+            <div class="label">Key decision: needsOrderData</div>
+            If <code>needsOrderData = false</code> (e.g. greetings, unknown),
+            all three DB fetch nodes are skipped entirely — no database queries
+            are made.
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent 2 -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="icon">🔍</div>
+          <div>
+            <div class="title">Step 2 — Entity Extractor Agent</div>
+            <div class="subtitle">
+              File: entityExtractorAgent.js · LLM: fast (temp 0)
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Extract structured entities from the
+            conversation. Handles multi-turn scenarios — e.g. agent asks for
+            order ID, customer replies with just "ORD-103".
+          </p>
+          <p>
+            <strong>Output:</strong>
+            <code>{ orderId, email, phone, missingFields }</code>
+          </p>
+          <div class="infobox green" style="margin-top: 10px">
+            <div class="label">Multi-turn entity merge</div>
+            Newly extracted values take priority. If extraction fails or returns
+            null, values are merged from <code>previousEntities</code> (sent by
+            the frontend from the last turn). This ensures an order ID is never
+            lost between messages.
+          </div>
+        </div>
+      </div>
+
+      <!-- Fetch Nodes -->
+      <div class="agent-card">
+        <div class="agent-card-header" style="background: #e67e22">
+          <div class="icon">⚡</div>
+          <div>
+            <div class="title">
+              Step 3 — Parallel DB Fetch Nodes (×3) + Routing
+            </div>
+            <div class="subtitle">
+              fetchOrderNode · fetchShipmentNode · fetchHistoryNode — run
+              simultaneously · then route by intent complexity
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Fetch all relevant data from MongoDB in a
+            single parallel super-step.
+          </p>
+          <p>
+            <strong>Condition:</strong> All three nodes first check:
+            <em
+              >"Does <code>entities.orderId</code> exist AND does
+              <code>intent.needsOrderData = true</code>?"</em
+            >
+            If no, they return null/empty immediately without touching the
+            database.
+          </p>
+          <div class="row">
+            <div>
+              <h4>fetch_order</h4>
+              Returns full order document: status, items, payment, shipping
+              address, return window, deliveredAt
+            </div>
+            <div>
+              <h4>fetch_shipment</h4>
+              Returns shipment: carrier, tracking number, estimated/actual
+              delivery, status
+            </div>
+          </div>
+          <div style="margin-top: 8px">
+            <h4>fetch_history</h4>
+            Returns all prior support events for this order (refunds, returns,
+            tickets). Used to show context to the Action Decider.
+          </div>
+          <p style="margin-top: 8px">
+            <strong>fan-in → fetch_user:</strong> After all 3 complete,
+            <code>fetchUserNode</code> fetches the customer profile using
+            <code>order.userId</code>.
+          </p>
+          <div
+            class="infobox"
+            style="margin-top: 10px; border-left-color: #8e44ad"
+          >
+            <div class="label">Routing Decision — Complex vs Simple</div>
+            After <code>fetch_user</code>, LangGraph routes by intent:<br />
+            <strong style="color: #8e44ad">Complex</strong>
+            (<code>damaged_order</code>, <code>wrong_item_received</code>,
+            <code>payment_issue</code>) → <strong>ReAct Agent (Step 3b)</strong
+            ><br />
+            <strong style="color: #27ae60">Simple</strong> (all others) →
+            <strong>fixed pipeline</strong> (Action Decider → Tool → Reviewer)
+          </div>
+        </div>
+      </div>
+
+      <!-- ReAct Agent -->
+      <div class="agent-card">
+        <div class="agent-card-header" style="background: #8e44ad">
+          <div class="icon">🔄</div>
+          <div>
+            <div class="title">
+              Step 3b — ReAct Agent (complex intents only)
+            </div>
+            <div class="subtitle">
+              File: reactAgent.js · LLM: smart (temp 0.2) · max 5 iterations
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Triggered for:</strong>
+            <code>damaged_order</code>, <code>wrong_item_received</code>,
+            <code>payment_issue</code>
+          </p>
+          <p>
+            <strong>Pattern:</strong> Thought → Action → Observation loop. The
+            agent reasons step-by-step, calls tools when needed, and produces a
+            Final Answer when done.
+          </p>
+          <p><strong>Available tools inside the loop:</strong></p>
+          <table>
+            <tr>
+              <th>Tool</th>
+              <th>Purpose</th>
+            </tr>
+            <tr>
+              <td><code>get_order</code></td>
+              <td>Fetch/refresh order data mid-loop if needed</td>
+            </tr>
+            <tr>
+              <td><code>get_shipment</code></td>
+              <td>Fetch shipment data mid-loop if needed</td>
+            </tr>
+            <tr>
+              <td><code>get_support_history</code></td>
+              <td>Check prior tickets before creating new ones</td>
+            </tr>
+            <tr>
+              <td><code>create_support_ticket</code></td>
+              <td>Create a ticket after reasoning confirms it's needed</td>
+            </tr>
+            <tr>
+              <td><code>escalate_to_human</code></td>
+              <td>Create an URGENT escalation ticket</td>
+            </tr>
+          </table>
+          <div class="infobox green" style="margin-top: 10px">
+            <div class="label">Efficiency note</div>
+            Pre-fetched data (order, shipment, support history, user) is
+            injected into the prompt so the agent can reason immediately. Tools
+            are used for <em>taking actions</em> — not fetching what's already
+            available. Many cases resolve in a single iteration.
+          </div>
+          <div class="infobox" style="margin-top: 8px">
+            <div class="label">Reviewer skip</div>
+            The ReAct agent sets <code>reviewerOutput.approved = true</code>
+            itself and goes directly to Response Writer — skipping the separate
+            Reviewer node (which is only used in the simple pipeline).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page">
+      <!-- Agent 4 -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="icon">⚙️</div>
+          <div>
+            <div class="title">Step 4 — Action Decider Agent</div>
+            <div class="subtitle">
+              File: actionDeciderAgent.js · LLM: smart (temp 0.2)
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Given all the context, decide what — if
+            anything — should be done. Returns a structured decision.
+          </p>
+          <p><strong>Structured context sent to LLM:</strong></p>
+          <table class="flow-table">
+            <tr>
+              <td>Today's date</td>
+              <td>Current date for return window calculations</td>
+            </tr>
+            <tr>
+              <td>Conversation history</td>
+              <td>All prior turns formatted as User/Agent lines</td>
+            </tr>
+            <tr>
+              <td>Customer name, ID, email</td>
+              <td>From user document</td>
+            </tr>
+            <tr>
+              <td>Order ID, status, payment</td>
+              <td>Real DB values — not guessed</td>
+            </tr>
+            <tr>
+              <td>Delivered at, return window</td>
+              <td>Exact dates for eligibility checks</td>
+            </tr>
+            <tr>
+              <td>Items, shipping address</td>
+              <td>Formatted as readable text</td>
+            </tr>
+            <tr>
+              <td>Carrier, tracking, shipment status</td>
+              <td>From shipment document</td>
+            </tr>
+            <tr>
+              <td>Support history</td>
+              <td>Numbered list of prior tickets</td>
+            </tr>
+          </table>
+          <p>
+            <strong>Output:</strong>
+            <code
+              >{ canProceed, decision, reason, requiredTool, toolInput,
+              requiresHumanApproval, customerMessagePlan }</code
+            >
+          </p>
+          <div class="infobox red" style="margin-top: 10px">
+            <div class="label">
+              🔒 Hard Safety Guard — Intent-Tool Whitelist
+            </div>
+            After the LLM responds, a code-level whitelist is applied. If the
+            LLM picks a tool not allowed for the detected intent,
+            <code>requiredTool</code> is forced to <code>"none"</code>. Example:
+            if intent = <code>order_status</code>, no tool can ever be called,
+            regardless of what the LLM decides.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool Action Node -->
+      <div class="agent-card">
+        <div class="agent-card-header" style="background: #8e44ad">
+          <div class="icon">🔧</div>
+          <div>
+            <div class="title">Step 5 — Tool Action Node (conditional)</div>
+            <div class="subtitle">
+              File: toolActionNode in supportGraph.js · Only runs if
+              requiredTool ≠ "none"
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Execute the tool decided by the Action
+            Decider. All tools are validated with their own business rules
+            before writing to the database.
+          </p>
+          <table>
+            <tr>
+              <th>Tool</th>
+              <th>Condition</th>
+              <th>Effect</th>
+            </tr>
+            <tr>
+              <td><code>cancel_order</code></td>
+              <td>Status must be "processing"</td>
+              <td>Sets status=cancelled, paymentStatus=refunded</td>
+            </tr>
+            <tr>
+              <td><code>create_refund_request</code></td>
+              <td>Delivered + paid + within return window</td>
+              <td>Creates SupportEvent in MongoDB</td>
+            </tr>
+            <tr>
+              <td><code>create_return_request</code></td>
+              <td>Delivered + within return window</td>
+              <td>Creates SupportEvent in MongoDB</td>
+            </tr>
+            <tr>
+              <td><code>update_shipping_address</code></td>
+              <td>Order not yet shipped</td>
+              <td>Updates address field in Order</td>
+            </tr>
+            <tr>
+              <td><code>resend_invoice</code></td>
+              <td>Order exists</td>
+              <td>Returns invoice data</td>
+            </tr>
+            <tr>
+              <td><code>create_support_ticket</code></td>
+              <td>Any</td>
+              <td>Creates SupportEvent for human review</td>
+            </tr>
+          </table>
+          <div class="infobox orange" style="margin-top: 10px">
+            <div class="label">Deduplication — all write tools</div>
+            Before creating any ticket/request, the system checks for an
+            existing <strong>open (unresolved)</strong> record of the same type
+            for the same order. If one exists, it is returned and no new record
+            is written to MongoDB.
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviewer -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="icon">🔎</div>
+          <div>
+            <div class="title">Step 6 — Reviewer Agent</div>
+            <div class="subtitle">
+              File: reviewerAgent.js · LLM: fast (temp 0)
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Quality-check the decision and action
+            before writing a response. Acts as an independent QA layer.
+          </p>
+          <p>
+            <strong>Checks:</strong> Tool chosen matches intent · Business rules
+            respected · Action result is correct · No tool needed when none was
+            called
+          </p>
+          <p>
+            <strong>Output:</strong>
+            <code
+              >{ approved: bool, issues: string[], requiredFixes: string[]
+              }</code
+            >
+          </p>
+          <div class="infobox orange">
+            <div class="label">Retry Loop</div>
+            If <code>approved = false</code> and retry count &lt; 2, the graph
+            loops back to Action Decider with the issues included. If max
+            retries are hit, it proceeds anyway to avoid blocking the customer.
+          </div>
+        </div>
+      </div>
+
+      <!-- Response Writer -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="icon">✍️</div>
+          <div>
+            <div class="title">Step 7 — Response Writer Agent</div>
+            <div class="subtitle">
+              File: responseWriterAgent.js · LLM: smart (temp 0.4)
+            </div>
+          </div>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            <strong>Purpose:</strong> Write the final customer-facing chat reply
+            using all factual context. Tone is friendly but professional.
+          </p>
+          <p>
+            <strong>Anti-hallucination rules enforced in the prompt:</strong>
+          </p>
+          <div class="chip-list">
+            <span class="chip red">Never write [Customer's Name]</span>
+            <span class="chip red">Never say "on its way" if delivered</span>
+            <span class="chip red">No signature / sign-off</span>
+            <span class="chip red">Don't mention returns unprompted</span>
+            <span class="chip green">Use customer's first name</span>
+            <span class="chip green">Under 80 words</span>
+            <span class="chip green">Only facts from context</span>
+          </div>
+          <p style="margin-top: 10px">
+            <strong>All fields injected as named replacements:</strong>
+            customerName · userMessage · orderId · orderStatus · paymentStatus ·
+            deliveredAt · returnWindowDays · carrier · trackingNumber ·
+            shipmentStatus · estimatedDelivery · decision · actionResult ·
+            issues · conversationContext
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 7. CONTEXT ══ -->
+    <div class="page" id="context">
+      <h2 class="section-title">7. Context &amp; Memory Management</h2>
+
+      <h3>Two-Layer History Trimming</h3>
+      <p>
+        To prevent excessive token usage, conversation history is trimmed at two
+        points:
+      </p>
+
+      <table>
+        <tr>
+          <th>Layer</th>
+          <th>Where</th>
+          <th>Rule</th>
+        </tr>
+        <tr>
+          <td>Layer 1 — Frontend</td>
+          <td>App.jsx · after each response</td>
+          <td>
+            Keeps last 10 messages (5 exchanges) in React state before sending
+          </td>
+        </tr>
+        <tr>
+          <td>Layer 2 — Backend</td>
+          <td>supportRoutes.js → trimHistory.js</td>
+          <td>
+            Max 5 exchanges AND hard cap at 4000 characters. Drops oldest
+            complete pairs until within budget.
+          </td>
+        </tr>
+      </table>
+
+      <div class="infobox">
+        <div class="label">Why pairs?</div>
+        History is always trimmed in complete user+agent pairs so the LLM never
+        sees a dangling half-turn that would confuse context.
+      </div>
+
+      <h3>Entity Persistence Across Turns</h3>
+      <p>
+        The frontend stores the last extracted entities in a React
+        <code>useRef</code> (persists across re-renders, does not cause
+        re-renders). On every request, <code>previousEntities</code> is sent to
+        the backend. The Entity Extractor merges new extraction results with
+        previous values — new values win, old values fill in gaps.
+      </p>
+
+      <pre>
+{
+  // Turn 1: customer asks "where is my order?"
+  // Entity extractor: { orderId: null }  ← not in message
+  // previousEntities: null
+
+  // Turn 2: agent asks "please provide your order ID"
+  // Turn 3: customer replies "ORD-103"
+  // Entity extractor: { orderId: "ORD-103" }
+  // previousEntities: { orderId: null }
+  // Merged result: { orderId: "ORD-103" }  ✅ carries forward
+
+  // Turn 4: customer asks "can I get a refund?"
+  // Entity extractor: { orderId: null }  ← not in this message
+  // previousEntities: { orderId: "ORD-103" }
+  // Merged result: { orderId: "ORD-103" }  ✅ still remembered
+}</pre
+      >
+
+      <h3>conversationHistory in Every LLM Call</h3>
+      <p>
+        All 5 agents receive <code>conversationHistory</code> formatted as
+        human-readable lines. This ensures:
+      </p>
+      <ul style="margin-left: 18px">
+        <li>
+          Intent Classifier: can resolve intent from a short follow-up
+          ("ORD-103") by reading prior turns
+        </li>
+        <li>
+          Entity Extractor: can detect an order ID mentioned in a previous
+          message
+        </li>
+        <li>
+          Action Decider: knows the full conversation context before deciding
+        </li>
+        <li>
+          Response Writer: won't repeat what was already said or contradict an
+          earlier answer
+        </li>
+      </ul>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 8. SAFETY ══ -->
+    <div class="page" id="safety">
+      <h2 class="section-title">8. Safety &amp; Business Rule Guards</h2>
+
+      <h3>Guard 1 — Intent-Tool Whitelist (Code Level)</h3>
+      <p>
+        This is the most important guard. It runs <em>after</em> the LLM
+        responds in the Action Decider. No matter what the LLM decides, it can
+        only call a tool if the customer's detected intent maps to it:
+      </p>
+
+      <table>
+        <tr>
+          <th>Intent</th>
+          <th>Allowed Tools</th>
+        </tr>
+        <tr>
+          <td>order_status</td>
+          <td><em>None</em> — status checks never call any tool</td>
+        </tr>
+        <tr>
+          <td>cancel_order</td>
+          <td>cancel_order</td>
+        </tr>
+        <tr>
+          <td>refund_request</td>
+          <td>create_refund_request, create_support_ticket</td>
+        </tr>
+        <tr>
+          <td>return_request</td>
+          <td>create_return_request, create_support_ticket</td>
+        </tr>
+        <tr>
+          <td>damaged_order / wrong_item</td>
+          <td>create_support_ticket</td>
+        </tr>
+        <tr>
+          <td>change_address</td>
+          <td>update_shipping_address</td>
+        </tr>
+        <tr>
+          <td>invoice_request</td>
+          <td>resend_invoice</td>
+        </tr>
+        <tr>
+          <td>payment_issue</td>
+          <td>create_support_ticket</td>
+        </tr>
+        <tr>
+          <td>unknown</td>
+          <td><em>None</em></td>
+        </tr>
+      </table>
+
+      <h3>Guard 2 — Tool-Level Business Rules</h3>
+      <p>
+        Even if the whitelist allows a tool, each tool enforces its own business
+        rules before touching the database:
+      </p>
+      <div class="infobox orange">
+        <div class="label">Examples</div>
+        <code>cancelOrder</code>: returns error if status ≠ "processing"<br />
+        <code>createReturnRequest</code>: return window checked against
+        deliveredAt + returnWindowDays<br />
+        <code>updateShippingAddress</code>: blocked if order is already shipped
+        or delivered
+      </div>
+
+      <h3>Guard 3 — Zod Schema Validation</h3>
+      <p>
+        Every LLM response is parsed and validated against a strict Zod schema.
+        If the LLM returns malformed JSON or missing fields, the agent falls
+        back to a safe default (e.g. <code>canProceed=false</code>,
+        <code>requiredTool="create_support_ticket"</code>) and the error is
+        logged without crashing.
+      </p>
+
+      <h3>Guard 4 — Response Writer Rules</h3>
+      <p>
+        The prompt explicitly forbids: placeholder text like
+        <code>[Customer's Name]</code>, sign-offs, signatures, hallucinated
+        statuses, mentioning return/refund unless explicitly requested or
+        actioned, saying "on its way" when the order is delivered.
+      </p>
+
+      <h3>Guard 5 — Conditional DB Fetching</h3>
+      <p>
+        Database is never queried unless both conditions are met:
+        <strong>(1)</strong> an orderId was extracted,
+        <strong>(2)</strong> intent.needsOrderData = true. This prevents
+        unnecessary DB load and avoids leaking data for unrelated requests.
+      </p>
+
+      <h3>Guard 6 — Duplicate Ticket Deduplication</h3>
+      <p>
+        Before creating any support ticket, refund request, or return request,
+        the system queries MongoDB for an existing
+        <strong>open (unresolved)</strong> ticket of the same type for the same
+        order. A ticket is considered open when
+        <code>resolution === null</code>.
+      </p>
+      <div class="infobox orange">
+        <div class="label">Behaviour</div>
+        <strong>Ticket already open:</strong> The system returns the existing
+        ticket ID and informs the customer that their case is already being
+        reviewed — no new record is created in MongoDB.<br />
+        <strong>No open ticket:</strong> A new ticket is created as normal.<br />
+        <strong>After resolution:</strong> Once a ticket is resolved (<code
+          >resolution</code
+        >
+        is set by a human agent), a new one <em>can</em> be created if the
+        customer raises a follow-up issue.
+      </div>
+      <p style="margin-top: 8px">
+        This prevents the database from accumulating duplicate
+        <code>return_request</code> or <code>support_ticket</code> records
+        across repeated customer messages in the same conversation.
+      </p>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 9. DATA ══ -->
+    <div class="page" id="data">
+      <h2 class="section-title">9. Database Schema (MongoDB Atlas)</h2>
+
+      <h3>Collection: orders</h3>
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Example</th>
+        </tr>
+        <tr>
+          <td>orderId</td>
+          <td>String</td>
+          <td>ORD-103</td>
+        </tr>
+        <tr>
+          <td>userId</td>
+          <td>String</td>
+          <td>USR-002</td>
+        </tr>
+        <tr>
+          <td>status</td>
+          <td>Enum</td>
+          <td>processing | shipped | delivered | cancelled</td>
+        </tr>
+        <tr>
+          <td>paymentStatus</td>
+          <td>Enum</td>
+          <td>paid | pending | refunded | failed</td>
+        </tr>
+        <tr>
+          <td>items</td>
+          <td>Array</td>
+          <td>[{ name, qty, price }]</td>
+        </tr>
+        <tr>
+          <td>shippingAddress</td>
+          <td>Object</td>
+          <td>{ line1, city, state, zip }</td>
+        </tr>
+        <tr>
+          <td>createdAt</td>
+          <td>String (ISO)</td>
+          <td>2024-10-15T09:00:00Z</td>
+        </tr>
+        <tr>
+          <td>deliveredAt</td>
+          <td>String (ISO)</td>
+          <td>2024-10-25T11:00:00Z</td>
+        </tr>
+        <tr>
+          <td>returnWindowDays</td>
+          <td>Number</td>
+          <td>30</td>
+        </tr>
+      </table>
+
+      <h3>Collection: shipments</h3>
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Example</th>
+        </tr>
+        <tr>
+          <td>orderId</td>
+          <td>String</td>
+          <td>ORD-103</td>
+        </tr>
+        <tr>
+          <td>carrier</td>
+          <td>String</td>
+          <td>FedEx</td>
+        </tr>
+        <tr>
+          <td>trackingNumber</td>
+          <td>String</td>
+          <td>FX987654321</td>
+        </tr>
+        <tr>
+          <td>status</td>
+          <td>Enum</td>
+          <td>pending | in_transit | delivered</td>
+        </tr>
+        <tr>
+          <td>estimatedDelivery</td>
+          <td>String</td>
+          <td>2024-10-25</td>
+        </tr>
+        <tr>
+          <td>actualDelivery</td>
+          <td>String</td>
+          <td>2024-10-25</td>
+        </tr>
+      </table>
+
+      <h3>Collection: users</h3>
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Example</th>
+        </tr>
+        <tr>
+          <td>userId</td>
+          <td>String</td>
+          <td>USR-002</td>
+        </tr>
+        <tr>
+          <td>name</td>
+          <td>String</td>
+          <td>Bob Smith</td>
+        </tr>
+        <tr>
+          <td>email</td>
+          <td>String</td>
+          <td>bob@example.com</td>
+        </tr>
+      </table>
+
+      <h3>Collection: supportevents</h3>
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td>eventId</td>
+          <td>String</td>
+          <td>EVT-{timestamp}</td>
+        </tr>
+        <tr>
+          <td>orderId</td>
+          <td>String</td>
+          <td>Which order this event belongs to</td>
+        </tr>
+        <tr>
+          <td>userId</td>
+          <td>String</td>
+          <td>Customer who raised it</td>
+        </tr>
+        <tr>
+          <td>type</td>
+          <td>Enum</td>
+          <td>refund_request | return_request | cancel | support_ticket</td>
+        </tr>
+        <tr>
+          <td>description</td>
+          <td>String</td>
+          <td>Human-readable description of what happened</td>
+        </tr>
+        <tr>
+          <td>resolution</td>
+          <td>String</td>
+          <td>null until resolved by agent/human</td>
+        </tr>
+        <tr>
+          <td>createdAt</td>
+          <td>ISO String</td>
+          <td>Timestamp of event creation</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════ 10. EXAMPLE ══ -->
+    <div class="page" id="example">
+      <h2 class="section-title">10. End-to-End Example Walkthrough</h2>
+
+      <p>
+        <strong>Scenario:</strong> Customer wants to know the status of order
+        ORD-103 across two messages.
+      </p>
+
+      <h3>Turn 1 — "hiii"</h3>
+      <table class="flow-table">
+        <tr>
+          <th>Node</th>
+          <th>What happens</th>
+          <th>Result</th>
+        </tr>
+        <tr>
+          <td>Intent Classifier</td>
+          <td>Sees greeting, no context</td>
+          <td>intent=unknown, needsOrderData=false</td>
+        </tr>
+        <tr>
+          <td>Entity Extractor</td>
+          <td>No orderId in message</td>
+          <td>{ orderId: null }</td>
+        </tr>
+        <tr>
+          <td>Fetch Nodes</td>
+          <td>needsOrderData=false → skipped</td>
+          <td>order=null, shipment=null</td>
+        </tr>
+        <tr>
+          <td>Action Decider</td>
+          <td>No order data, intent=unknown</td>
+          <td>requiredTool=none, ask for order ID</td>
+        </tr>
+        <tr>
+          <td>Reviewer</td>
+          <td>Correct — no tool for unknown intent</td>
+          <td>approved=true</td>
+        </tr>
+        <tr>
+          <td>Response Writer</td>
+          <td>No order data, just greet and ask</td>
+          <td>"Hi there! Could you please provide your order ID?"</td>
+        </tr>
+      </table>
+      <div class="infobox green" style="margin-top: 8px">
+        <div class="label">0 database queries made</div>
+      </div>
+
+      <h3>Turn 2 — "ORD-103"</h3>
+      <p>
+        Frontend sends: <code>previousEntities=null</code>,
+        <code
+          >conversationHistory=[{user:"hiii"},{agent:"Hi there! Could
+          you..."}]</code
+        >
+      </p>
+      <table class="flow-table">
+        <tr>
+          <th>Node</th>
+          <th>What happens</th>
+          <th>Result</th>
+        </tr>
+        <tr>
+          <td>Intent Classifier</td>
+          <td>
+            Sees "ORD-103" in context of "provide order ID" — reads history
+          </td>
+          <td>intent=order_status, needsOrderData=true</td>
+        </tr>
+        <tr>
+          <td>Entity Extractor</td>
+          <td>Extracts "ORD-103" from message</td>
+          <td>{ orderId: "ORD-103" }</td>
+        </tr>
+        <tr>
+          <td>fetch_order (parallel)</td>
+          <td>Queries orders collection</td>
+          <td>status=delivered, deliveredAt=2024-10-25</td>
+        </tr>
+        <tr>
+          <td>fetch_shipment (parallel)</td>
+          <td>Queries shipments collection</td>
+          <td>carrier=FedEx, trackingNumber=FX987654321</td>
+        </tr>
+        <tr>
+          <td>fetch_history (parallel)</td>
+          <td>Queries supportevents</td>
+          <td>[ prior return_request tickets ]</td>
+        </tr>
+        <tr>
+          <td>fetch_user (fan-in)</td>
+          <td>Reads order.userId=USR-002</td>
+          <td>name=Bob Smith</td>
+        </tr>
+        <tr>
+          <td>Action Decider</td>
+          <td>intent=order_status → whitelist forces requiredTool=none</td>
+          <td>decision: "Inform customer order was delivered"</td>
+        </tr>
+        <tr>
+          <td>Reviewer</td>
+          <td>Tool=none for order_status ✓ Correct</td>
+          <td>approved=true</td>
+        </tr>
+        <tr>
+          <td>Response Writer</td>
+          <td>Has: name=Bob, status=delivered, deliveredAt=2024-10-25</td>
+          <td>
+            "Hi Bob, your order ORD-103 was delivered on October 25, 2024."
+          </td>
+        </tr>
+      </table>
+      <div class="infobox green" style="margin-top: 8px">
+        <div class="label">
+          3 parallel DB queries · 1 sequential user fetch · 0 tool actions · ~6
+          seconds total
+        </div>
+      </div>
+
+      <h3>Response Quality Guarantees</h3>
+      <div class="infobox red">
+        <div class="label">What used to go wrong (before fixes)</div>
+        ❌ Response said "your order is on its way" — wrong, order was
+        delivered<br />
+        ❌ Response said "Hi [Customer's Name]" — placeholder never replaced<br />
+        ❌ Agent created a return_request in MongoDB when customer only asked
+        for status<br />
+        ❌ orderId was forgotten between turns<br />
+        ❌ Raw JSON blobs sent to LLMs instead of readable context
+      </div>
+      <div class="infobox green" style="margin-top: 10px">
+        <div class="label">What happens now</div>
+        ✅ All real DB values injected as named fields — LLM cannot hallucinate
+        status<br />
+        ✅ Customer name comes from <code>state.user.name</code> — never a
+        placeholder<br />
+        ✅ Intent-tool whitelist prevents any tool from firing on order_status
+        queries<br />
+        ✅ Entity merge ensures orderId is remembered for the lifetime of the
+        conversation<br />
+        ✅ Human-readable structured context sent to every LLM call<br />
+        ✅ Complex intents (damaged, wrong item, payment) go to ReAct Agent for
+        iterative reasoning<br />
+        ✅ Duplicate ticket check prevents creating the same open ticket twice
+        for the same order
+      </div>
+    </div>
+  </body>
+</html>
